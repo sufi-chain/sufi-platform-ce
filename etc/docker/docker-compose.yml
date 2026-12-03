@@ -1,0 +1,209 @@
+x-ce-app-environment: &ce-app-environment
+  ASPNETCORE_ENVIRONMENT: Production
+  DOTNET_ENVIRONMENT: Production
+  DOTNET_RUNNING_IN_CONTAINER: "true"
+  App__SelfUrl: http://localhost:8080
+  App__CorsOrigins: http://localhost:8080
+  App__RedirectAllowedUrls: http://localhost:8080
+  Redis__IsEnabled: "true"
+  Redis__Configuration: redis:6379
+  VectorStore__Qdrant__Url: http://qdrant:6334
+  SufiLicensing__LicensePath: /app/data/ce-license.json
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: sufichain-ce-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - sufichain-ce
+
+  qdrant:
+    image: qdrant/qdrant:v1.13.4
+    container_name: sufichain-ce-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:6333/readyz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - sufichain-ce
+
+  sqlserver:
+    profiles: ["sqlserver"]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sufichain-ce-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Your3Strong2Password"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P $$MSSQL_SA_PASSWORD -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -C -S localhost -U sa -P $$MSSQL_SA_PASSWORD -Q 'SELECT 1'"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+    restart: unless-stopped
+    networks:
+      - sufichain-ce
+
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16
+    container_name: sufichain-ce-postgres
+    environment:
+      POSTGRES_USER: sufi
+      POSTGRES_PASSWORD: Your3Strong2Password
+      POSTGRES_DB: SufiCe
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sufi -d SufiCe"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - sufichain-ce
+
+  mysql:
+    profiles: ["mysql"]
+    image: mysql:8
+    container_name: sufichain-ce-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: Your3Strong2Password
+      MYSQL_DATABASE: SufiCe
+      MYSQL_USER: sufi
+      MYSQL_PASSWORD: Your3Strong2Password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-usufi", "-pYour3Strong2Password"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - sufichain-ce
+
+  mariadb:
+    profiles: ["mariadb"]
+    image: mariadb:11
+    container_name: sufichain-ce-mariadb
+    environment:
+      MARIADB_ROOT_PASSWORD: Your3Strong2Password
+      MARIADB_DATABASE: SufiCe
+      MARIADB_USER: sufi
+      MARIADB_PASSWORD: Your3Strong2Password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - sufichain-ce
+
+  mongo:
+    profiles: ["mongo"]
+    image: mongo:7
+    container_name: sufichain-ce-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - sufichain-ce
+
+  ce-migrator:
+    image: ${CE_MIGRATOR_IMAGE:-ghcr.io/sufi-chain/sufi-platform-ce-migrator:latest}
+    build:
+      context: ../..
+      dockerfile: src/SufiChain.SufiPlatform.CE.DbMigrator/Dockerfile
+    container_name: sufichain-ce-migrator
+    environment:
+      <<: *ce-app-environment
+    volumes:
+      - ce_data:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - sufichain-ce
+    profiles: ["migrate"]
+
+  ce-web:
+    image: ${CE_WEB_IMAGE:-ghcr.io/sufi-chain/sufi-platform-ce:latest}
+    build:
+      context: ../..
+      dockerfile: src/SufiChain.SufiPlatform.CE.Blazor.WebApp/Dockerfile
+    container_name: sufichain-ce-web
+    environment:
+      <<: *ce-app-environment
+      ASPNETCORE_URLS: http://+:8080
+    volumes:
+      - ce_data:/app/data
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    networks:
+      - sufichain-ce
+
+volumes:
+  ce_data:
+  redis_data:
+  qdrant_data:
+  sqlserver_data:
+  postgres_data:
+  mysql_data:
+  mariadb_data:
+  mongo_data:
+
+networks:
+  sufichain-ce:
+    driver: bridge

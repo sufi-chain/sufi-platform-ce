@@ -1,0 +1,17 @@
+@page "/_SetupHost"
+@namespace SufiChain.SufiPlatform.CE.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Sufi Platform CE setup</title>
+    <base href="/" />
+</head>
+<body>
+    <app>
+        <component type="typeof(Setup.SetupApp)" render-mode="ServerPrerendered" />
+    </app>
+    <script src="_framework/blazor.server.js"></script>
+</body>
+</html>

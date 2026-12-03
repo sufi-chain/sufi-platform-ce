@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SufiChain.SufiPlatform.CE.Domain.Shared/SufiChain.SufiPlatform.CE.Domain.Shared.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.CE.Application/SufiChain.SufiPlatform.CE.Application.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.CE.EntityFrameworkCore/SufiChain.SufiPlatform.CE.EntityFrameworkCore.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.CE.MongoDB/SufiChain.SufiPlatform.CE.MongoDB.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.CE.DbMigrator/SufiChain.SufiPlatform.CE.DbMigrator.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.CE.Blazor.WebApp/SufiChain.SufiPlatform.CE.Blazor.WebApp.csproj" />
+    <Project Path="src/SufiChain.SufiPlatform.CE.Blazor.WebApp.Client/SufiChain.SufiPlatform.CE.Blazor.WebApp.Client.csproj" />
+  </Folder>
+</Solution>

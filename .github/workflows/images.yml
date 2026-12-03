@@ -1,0 +1,40 @@
+name: CE images
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - dev
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Log in to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+
+      - name: Build and push the web image
+        run: |
+          set -euo pipefail
+          docker build --file src/SufiChain.SufiPlatform.CE.Blazor.WebApp/Dockerfile --tag ghcr.io/sufi-chain/sufi-platform-ce:latest .
+          docker push ghcr.io/sufi-chain/sufi-platform-ce:latest
+
+      - name: Build and push the migrator image
+        run: |
+          set -euo pipefail
+          docker build --file src/SufiChain.SufiPlatform.CE.DbMigrator/Dockerfile --tag ghcr.io/sufi-chain/sufi-platform-ce-migrator:latest .
+          docker push ghcr.io/sufi-chain/sufi-platform-ce-migrator:latest

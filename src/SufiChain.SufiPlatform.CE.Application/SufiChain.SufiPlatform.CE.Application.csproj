@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SufiChain.SufiPlatform.CE</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SufiChain.SufiPlatform.Ddd.Application" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Licensing.Runtime" Version="$(SufiProVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Identity.Domain" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Settings.Domain" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Branding.Application" Version="$(SufiProVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SufiChain.SufiPlatform.CE.Domain.Shared\SufiChain.SufiPlatform.CE.Domain.Shared.csproj" />
+  </ItemGroup>
+</Project>
