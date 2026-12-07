@@ -5,10 +5,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SufiChain.SufiPlatform.Ddd.Application" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Licensing.Runtime" Version="$(SufiProVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Licensing.Runtime" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Identity.Domain" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Settings.Domain" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Branding.Application" Version="$(SufiProVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Branding.Application" Version="$(SufiVersion)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\SufiChain.SufiPlatform.CE.Domain.Shared\SufiChain.SufiPlatform.CE.Domain.Shared.csproj" />

@@ -11,8 +11,8 @@
     <PackageReference Include="Volo.Abp.AspNetCore.Serilog" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.AspNetCore.MultiTenancy" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.Caching.StackExchangeRedis" Version="$(AbpVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Licensing.Runtime" Version="$(SufiProVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Licensing.Blazor" Version="$(SufiProVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Licensing.Runtime" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Licensing.Blazor" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiTheme.Blazor.Server" Version="$(SufiThemeVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Account.Application" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Account.HttpApi" Version="$(SufiVersion)" />
@@ -26,14 +26,14 @@
     <PackageReference Include="SufiChain.SufiPlatform.Editions.Application" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Editions.HttpApi" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Editions.Blazor" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.HelpDesk.Application" Version="$(SufiProVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.HelpDesk.Blazor" Version="$(SufiProVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.SufiForms.Application" Version="$(SufiProVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.SufiCom.Application" Version="$(SufiProVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.SufiCom.HttpApi.Client" Version="$(SufiProVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Dashboard.Application" Version="$(SufiProVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Dashboard.Blazor" Version="$(SufiProVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Branding.Blazor" Version="$(SufiProVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.HelpDesk.Application" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.HelpDesk.Blazor" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.SufiForms.Application" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.SufiCom.Application" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.SufiCom.HttpApi.Client" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Dashboard.Application" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Dashboard.Blazor" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.Branding.Blazor" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.AspNetCore.Authentication.Server" Version="$(SufiVersion)" />
   </ItemGroup>
   <ItemGroup>
