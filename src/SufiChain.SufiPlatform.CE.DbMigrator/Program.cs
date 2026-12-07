@@ -32,7 +32,17 @@ public class Program
                 options.AddDataMigrationEnvironment();
                 options.Services.AddLogging(c => c.AddSerilog());
             });
+            if (module == typeof(SufiCeEfHostModule))
+            {
+                await SufiCeEfSchemaMigrator.MigrateAsync(setup);
+            }
+
             await application.InitializeAsync();
+            if (application.ServiceProvider.GetRequiredService<ILicenseGate>() is not LicenseGate)
+            {
+                throw new InvalidOperationException("ILicenseGate must be the licensing runtime LicenseGate.");
+            }
+
             var seeder = application.ServiceProvider.GetRequiredService<IDataSeeder>();
             await seeder.SeedAsync();
             await application.ShutdownAsync();

@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using SufiChain.SufiPlatform.CE.Setup;
+using SufiChain.SufiPlatform.Licensing;
 using Volo.Abp;
 
 namespace SufiChain.SufiPlatform.CE;
@@ -20,7 +21,7 @@ public class Program
         try
         {
             var builder = WebApplication.CreateBuilder(args);
-            builder.Host.UseAutofac().UseSerilog();
+            builder.Host.UseSerilog();
 
             if (!SufiCeSetupStore.Exists())
             {
@@ -36,14 +37,25 @@ public class Program
                 return 0;
             }
 
+            builder.Host.UseAutofac();
             var setup = SufiCeSetupStore.Load();
             ApplySetup(builder.Configuration, setup);
             var module = string.Equals(setup?.Persistence, SufiCePersistenceKinds.Mongo, StringComparison.OrdinalIgnoreCase)
                 ? typeof(SufiCeMongoHostModule)
                 : typeof(SufiCeEfHostModule);
 
+            if (module == typeof(SufiCeEfHostModule))
+            {
+                await SufiCeEfSchemaMigrator.MigrateAsync(setup);
+            }
+
             await builder.AddApplicationAsync(module);
             var app = builder.Build();
+            if (app.Services.GetRequiredService<ILicenseGate>() is not LicenseGate)
+            {
+                throw new InvalidOperationException("ILicenseGate must be the licensing runtime LicenseGate.");
+            }
+
             await app.InitializeApplicationAsync();
             await app.RunAsync();
             return 0;

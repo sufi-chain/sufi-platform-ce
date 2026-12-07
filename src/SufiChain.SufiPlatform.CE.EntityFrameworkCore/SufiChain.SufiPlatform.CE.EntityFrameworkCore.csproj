@@ -13,6 +13,7 @@
     <PackageReference Include="SufiChain.SufiPlatform.Settings.EntityFrameworkCore" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Features.EntityFrameworkCore" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Permissions.EntityFrameworkCore" Version="$(SufiVersion)" />
+    <PackageReference Include="SufiChain.SufiPlatform.SufiCom.EntityFrameworkCore" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.OpenIddict.EntityFrameworkCore" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Editions.EntityFrameworkCore" Version="$(SufiVersion)" />
   </ItemGroup>
