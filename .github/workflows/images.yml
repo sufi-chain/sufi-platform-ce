@@ -1,10 +1,10 @@
-name: CE images
+name: OSS images
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - dev
+    tags:
+      - "**"
 
 permissions:
   contents: read
@@ -12,6 +12,10 @@ permissions:
 
 jobs:
   build:
+    # Fork pull requests must not run here. This workflow has no self-hosted
+    # runner labels (the existing runner is ubuntu-latest); the condition
+    # still refuses a fork pull_request so it cannot be scheduled onto one.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -20,6 +24,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Refuse a plain branch push
+        if: github.event_name == 'push' && github.ref_type != 'tag'
+        run: |
+          echo "Image publish is limited to workflow_dispatch and tag pushes."
+          exit 1
+
       - name: Log in to GHCR
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -27,14 +37,46 @@ jobs:
           set -euo pipefail
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
 
-      - name: Build and push the web image
+      - name: Log in to Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           set -euo pipefail
-          docker build --file src/SufiChain.SufiPlatform.CE.Blazor.WebApp/Dockerfile --tag ghcr.io/sufi-chain/sufi-platform-ce:latest .
-          docker push ghcr.io/sufi-chain/sufi-platform-ce:latest
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+
+      - name: Build and push the web image
+        env:
+          IMAGE_GHCR: ghcr.io/sufi-chain/sufi-platform-oss
+          IMAGE_DOCKERHUB: sufichain/sufi-platform-oss
+        run: |
+          set -euo pipefail
+          tags=(--tag "${IMAGE_GHCR}:latest" --tag "${IMAGE_DOCKERHUB}:latest")
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [[ "${GITHUB_REF_NAME}" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+            tags+=(--tag "${IMAGE_GHCR}:${GITHUB_REF_NAME}" --tag "${IMAGE_DOCKERHUB}:${GITHUB_REF_NAME}")
+          fi
+          docker build --file src/SufiChain.SufiPlatform.OSS.Blazor.WebApp/Dockerfile "${tags[@]}" .
+          docker push "${IMAGE_GHCR}:latest"
+          docker push "${IMAGE_DOCKERHUB}:latest"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [[ "${GITHUB_REF_NAME}" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+            docker push "${IMAGE_GHCR}:${GITHUB_REF_NAME}"
+            docker push "${IMAGE_DOCKERHUB}:${GITHUB_REF_NAME}"
+          fi
 
       - name: Build and push the migrator image
+        env:
+          IMAGE_GHCR: ghcr.io/sufi-chain/sufi-platform-oss-migrator
+          IMAGE_DOCKERHUB: sufichain/sufi-platform-oss-migrator
         run: |
           set -euo pipefail
-          docker build --file src/SufiChain.SufiPlatform.CE.DbMigrator/Dockerfile --tag ghcr.io/sufi-chain/sufi-platform-ce-migrator:latest .
-          docker push ghcr.io/sufi-chain/sufi-platform-ce-migrator:latest
+          tags=(--tag "${IMAGE_GHCR}:latest" --tag "${IMAGE_DOCKERHUB}:latest")
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [[ "${GITHUB_REF_NAME}" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+            tags+=(--tag "${IMAGE_GHCR}:${GITHUB_REF_NAME}" --tag "${IMAGE_DOCKERHUB}:${GITHUB_REF_NAME}")
+          fi
+          docker build --file src/SufiChain.SufiPlatform.OSS.DbMigrator/Dockerfile "${tags[@]}" .
+          docker push "${IMAGE_GHCR}:latest"
+          docker push "${IMAGE_DOCKERHUB}:latest"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [[ "${GITHUB_REF_NAME}" =~ ^[A-Za-z0-9_.-]+$ ]]; then
+            docker push "${IMAGE_GHCR}:${GITHUB_REF_NAME}"
+            docker push "${IMAGE_DOCKERHUB}:${GITHUB_REF_NAME}"
+          fi
