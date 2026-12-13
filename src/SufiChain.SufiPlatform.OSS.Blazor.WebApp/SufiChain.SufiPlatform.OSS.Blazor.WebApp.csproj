@@ -9,7 +9,7 @@
     <PackageReference Include="Serilog.Sinks.Async" Version="$(SerilogSinksAsyncVersion)" />
     <PackageReference Include="Volo.Abp.Autofac" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.AspNetCore.Serilog" Version="$(AbpVersion)" />
-    <PackageReference Include="Volo.Abp.AspNetCore.MultiTenancy" Version="$(AbpVersion)" />
+    <PackageReference Include="Volo.Abp.MultiTenancy" Version="$(AbpVersion)" />
     <PackageReference Include="Volo.Abp.Caching.StackExchangeRedis" Version="$(AbpVersion)" />
     <PackageReference Include="SufiChain.SufiTheme.Blazor.Server" Version="$(SufiThemeVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Account.Application" Version="$(SufiVersion)" />
@@ -18,9 +18,6 @@
     <PackageReference Include="SufiChain.SufiPlatform.Identity.Application" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Identity.HttpApi" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Identity.Blazor" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Tenants.Application" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Tenants.HttpApi" Version="$(SufiVersion)" />
-    <PackageReference Include="SufiChain.SufiPlatform.Tenants.Blazor" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Editions.Application" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Editions.HttpApi" Version="$(SufiVersion)" />
     <PackageReference Include="SufiChain.SufiPlatform.Editions.Blazor" Version="$(SufiVersion)" />

@@ -20,12 +20,15 @@ public class SetupWizardTests
             using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
             var english = await client.GetStringAsync("/_SetupHost");
             Assert.Contains("Open Source", english, StringComparison.Ordinal);
+            Assert.Contains("host-only", english, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("https://sufichain.com", english, StringComparison.Ordinal);
             Assert.DoesNotContain("Community" + " Edition", english, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Community" + " Education", english, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("Licence", english, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("License", english, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Licence token", english, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("License key", english, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Public key", english, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("confirm URL", english, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("tenant name", english, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("Public URL", english, StringComparison.Ordinal);
             Assert.Contains("Redis", english, StringComparison.Ordinal);
             Assert.Contains("Qdrant", english, StringComparison.Ordinal);
@@ -36,6 +39,8 @@ public class SetupWizardTests
             faResponse.EnsureSuccessStatusCode();
             var farsi = await faResponse.Content.ReadAsStringAsync();
             Assert.Contains("متن‌باز", farsi, StringComparison.Ordinal);
+            Assert.Contains("میزبان", farsi, StringComparison.Ordinal);
+            Assert.Contains("https://sufichain.com", farsi, StringComparison.Ordinal);
         }
         finally
         {
@@ -119,5 +124,12 @@ public class SetupWizardTests
         Assert.Contains("المصدر المفتوح", SufiOssSetupTexts.Get(SufiOssSetupTexts.Title, "ar"), StringComparison.Ordinal);
         Assert.Contains("código abierto", SufiOssSetupTexts.Get(SufiOssSetupTexts.Heading, "es"), StringComparison.Ordinal);
         Assert.Contains("código abierto", SufiOssSetupTexts.Get(SufiOssSetupTexts.Title, "es"), StringComparison.Ordinal);
+
+        foreach (var culture in new[] { "en", "fa", "ar", "es" })
+        {
+            var notice = SufiOssSetupTexts.Get(SufiOssSetupTexts.HostOnlyNotice, culture);
+            Assert.Contains("https://sufichain.com", notice, StringComparison.Ordinal);
+            Assert.NotEqual(SufiOssSetupTexts.HostOnlyNotice, notice);
+        }
     }
 }
