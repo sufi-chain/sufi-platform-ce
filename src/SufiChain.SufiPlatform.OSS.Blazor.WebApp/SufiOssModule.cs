@@ -15,15 +15,14 @@ using SufiChain.SufiPlatform.Editions.Blazor;
 using SufiChain.SufiPlatform.HelpDesk;
 using SufiChain.SufiPlatform.Identity;
 using SufiChain.SufiPlatform.Identity.Blazor;
+using SufiChain.SufiPlatform.OSS.Blazor.WebApp.Hosting;
+using SufiChain.SufiPlatform.OSS.Hosting;
 using SufiChain.SufiPlatform.SufiCom;
 using SufiChain.SufiPlatform.SufiForms;
-using SufiChain.SufiPlatform.Tenants;
-using SufiChain.SufiPlatform.Tenants.Blazor;
 using SufiChain.SufiPlatform.UI.Localization;
 using SufiChain.SufiPlatform.UI.Routing;
 using SufiChain.SufiTheme.Blazor.Server;
 using Volo.Abp;
-using Volo.Abp.AspNetCore.MultiTenancy;
 using Volo.Abp.AspNetCore.Serilog;
 using Volo.Abp.Autofac;
 using Volo.Abp.Caching.StackExchangeRedis;
@@ -33,7 +32,6 @@ namespace SufiChain.SufiPlatform.OSS;
 
 [DependsOn(
     typeof(AbpAutofacModule),
-    typeof(AbpAspNetCoreMultiTenancyModule),
     typeof(AbpAspNetCoreSerilogModule),
     typeof(AbpCachingStackExchangeRedisModule),
     typeof(SufiOssApplicationModule),
@@ -44,9 +42,6 @@ namespace SufiChain.SufiPlatform.OSS;
     typeof(SufiIdentityApplicationModule),
     typeof(SufiIdentityHttpApiModule),
     typeof(SufiIdentityBlazorModule),
-    typeof(SufiTenantsApplicationModule),
-    typeof(SufiTenantsHttpApiModule),
-    typeof(SufiTenantsBlazorModule),
     typeof(SufiEditionsApplicationModule),
     typeof(SufiEditionsHttpApiModule),
     typeof(SufiEditionsBlazorModule),
@@ -67,6 +62,12 @@ public class SufiOssModule : AbpModule
         context.Services.AddRazorComponents()
             .AddInteractiveServerComponents();
         context.Services.Replace(ServiceDescriptor.Scoped<IPreferredLanguageService, OssPreferredLanguageService>());
+        SufiOssHostOnlyEnforcement.Apply(context);
+    }
+
+    public override void PostConfigureServices(ServiceConfigurationContext context)
+    {
+        SufiOssHostOnlyEnforcement.Apply(context);
     }
 
     public override void OnApplicationInitialization(ApplicationInitializationContext context)
@@ -79,12 +80,21 @@ public class SufiOssModule : AbpModule
             app.UseDeveloperExceptionPage();
         }
 
+        app.Use(async (httpContext, next) =>
+        {
+            if (SufiOssHostOnly.IsBlockedPath(httpContext.Request.Path.Value))
+            {
+                httpContext.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
+
+            await next(httpContext);
+        });
         app.UseAbpRequestLocalization();
         app.UseCorrelationId();
         app.UseStaticFiles();
         app.UseRouting();
         app.UseAuthentication();
-        app.UseMultiTenancy();
         app.UseUnitOfWork();
         app.UseAuthorization();
         app.UseAntiforgery();
@@ -95,6 +105,7 @@ public class SufiOssModule : AbpModule
                 .Value;
             var assemblies = routerOptions.AdditionalAssemblies
                 .Append(typeof(SufiAccountBlazorModule).Assembly)
+                .Where(assembly => !SufiOssHostOnly.IsTenantOnboardingAssembly(assembly.GetName().Name))
                 .Distinct()
                 .ToArray();
             endpoints.MapRazorComponents<App>()
@@ -107,6 +118,10 @@ public class SufiOssModule : AbpModule
 [DependsOn(typeof(SufiOssModule), typeof(SufiOssEntityFrameworkCoreModule))]
 public class SufiOssEfHostModule : AbpModule
 {
+    public override void PostConfigureServices(ServiceConfigurationContext context)
+    {
+        SufiOssHostOnlyEnforcement.Apply(context);
+    }
 }
 
 public sealed class OssPreferredLanguageService : IPreferredLanguageService
@@ -117,4 +132,8 @@ public sealed class OssPreferredLanguageService : IPreferredLanguageService
 [DependsOn(typeof(SufiOssModule), typeof(SufiOssMongoDbModule))]
 public class SufiOssMongoHostModule : AbpModule
 {
+    public override void PostConfigureServices(ServiceConfigurationContext context)
+    {
+        SufiOssHostOnlyEnforcement.Apply(context);
+    }
 }

@@ -1,3 +1,4 @@
+# Open Source is host-only. This file does not enable tenant creation, tenant switching, or tenant onboarding.
 x-oss-app-environment: &oss-app-environment
   ASPNETCORE_ENVIRONMENT: Production
   DOTNET_ENVIRONMENT: Production

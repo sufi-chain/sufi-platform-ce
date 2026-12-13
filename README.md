@@ -1,6 +1,8 @@
 # Sufi Platform Open Source
 
-Self-hosted Sufi Platform for a single workspace. Run it with Docker Compose, finish first-run setup in the browser, then start the database profile you chose.
+Self-hosted Sufi Open Source for one organization. Run it with Docker Compose, finish first-run setup in the browser, then start the database profile you chose.
+
+The host is host-only. It does not create tenants, switch tenants, or offer multi-tenant onboarding. Multi-tenant onboarding is available through Sufi Cloud SaaS or custom Enterprise licenses at https://sufichain.com.
 
 No license or registration needed. Free-tier limits apply only to the hosted Sufi Chain SaaS.
 
@@ -12,6 +14,12 @@ Published images:
 - `sufichain/sufi-platform-oss-migrator`
 
 Repository: https://github.com/sufi-chain/sufi-platform-oss
+
+## Host-only
+
+Sufi Open Source runs as a single organization on one host. Multi-tenancy is disabled (`AbpMultiTenancyOptions.IsEnabled` is false). Tenant management pages, tenant creation APIs, the tenant switcher, and multi-tenant self-registration are not part of this host.
+
+Persistence packages may still create the framework tenant tables the database model expects. Nothing in this host exposes a way to create a tenant, switch into one, or onboard another organization. That onboarding is reserved for Sufi Cloud SaaS and custom Enterprise licenses at https://sufichain.com.
 
 ## Requirements
 

@@ -8,6 +8,7 @@ public static class SufiOssSetupTexts
 {
     public const string Title = "Title";
     public const string Heading = "Heading";
+    public const string HostOnlyNotice = "HostOnlyNotice";
 
     public static string Get(string key, string? culture = null)
     {
